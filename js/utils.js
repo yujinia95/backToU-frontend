@@ -131,12 +131,15 @@ class Utils {
   }
 
   /**
-   * Makes sure the user is logged in.
-   * If they are not logged in, send them to the login page.
+   * Makes sure the user is logged in with a token that has not expired.
+   * If not, clears the saved login and sends them to the login page.
+   * Returns true when the user is logged in, so callers can stop with
+   * `if (!Utils.requireAuth()) return;`.
    */
   static requireAuth() {
-    if (!Auth.getCurrentUser()) {
-      window.location.href = 'login.html';
-    }
+    if (Auth.isLoggedIn()) return true;
+    
+    Auth.logout();
+    return false;   
   }
 }
