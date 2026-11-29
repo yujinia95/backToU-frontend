@@ -47,12 +47,20 @@ class Auth {
         return payload.exp * 1000 > Date.now();;
     }
 
+    /**    
+    ** Removes the saved token and user without leaving the page.
+    */
+    static clearSession() {
+        localStorage.removeItem("access_token");
+        localStorage.removeItem("currentUser");
+    }
+
+
     /**
      * Logs out the current user and returns to the login page.
      */
     static logout() {
-        localStorage.removeItem("access_token");
-        localStorage.removeItem("currentUser");
+        Auth.clearSession();
         window.location.href = "login.html";
     }
 }
