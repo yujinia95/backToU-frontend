@@ -1,0 +1,108 @@
+/* ---------- Messages (chat list) ----------
+   One card with a row per conversation. An unread conversation gets a
+   bold name, a darker preview, and a dot in the brass accent. */
+
+.inbox-shell{ max-width: 760px; }
+
+.inbox-loading{
+  font-size: var(--step-sm);
+  color: var(--ink-faint);
+}
+
+.inbox-list{
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-tag);
+  overflow: hidden;
+}
+.inbox-list li + li{ border-top: 1px dashed var(--border); }
+
+.inbox-row{
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  transition: background-color .15s ease;
+}
+.inbox-row:hover{ background: var(--stone-50); }
+.inbox-row:focus-visible{ outline-offset: -2px; }
+
+/* Same look as the avatar in the menu, a little larger. */
+.inbox-avatar{
+  flex: none;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--stone-100);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-tag);
+  font-size: var(--step-sm);
+  color: var(--ink-muted);
+}
+
+.inbox-body{
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.inbox-top{
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.inbox-name{
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.inbox-time{
+  flex: none;
+  font-family: var(--font-tag);
+  font-size: var(--step-xs);
+  color: var(--ink-faint);
+}
+
+.inbox-item{
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--step-xs);
+  color: var(--ink-muted);
+}
+.inbox-item .badge{ padding: 2px 8px; }
+.inbox-item-title{
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* One line only, even when the message has line breaks. */
+.inbox-preview{
+  font-size: var(--step-sm);
+  color: var(--ink-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Every row keeps the dot's space so the times line up; only unread rows fill it. */
+.inbox-dot{
+  flex: none;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+}
+
+.inbox-row--unread .inbox-dot{ background: var(--brass); }
+.inbox-row--unread .inbox-name{ font-weight: 700; }
+.inbox-row--unread .inbox-preview{ color: var(--ink); font-weight: 500; }
+.inbox-row--unread .inbox-time{ color: var(--brass); }
+
+@media (max-width: 640px){
+  .inbox-row{ gap: var(--space-3); padding: var(--space-3) var(--space-4); }
+  .inbox-avatar{ width: 40px; height: 40px; }
+}
