@@ -114,6 +114,88 @@ class Item {
     }
 }
 
+/**
+ * Message — wraps a chat message from the API (MessageResponse schema on the backend).
+ * The same shape arrives from the history request and from the WebSocket.
+ */
+class Message {
+    constructor({ id, conversation_id, sender_id, content, created_at }) {
+        this.id = id;
+        this.conversation_id = conversation_id;
+        this.sender_id = sender_id;
+        this.content = content;
+        this.created_at = created_at;
+    }
+
+    get sentAt() {
+        return new Date(this.created_at);
+    }
+
+    // Short clock time shown under the bubble (e.g. "3:05 PM")
+    get timeLabel() {
+        return this.sentAt.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    }
+
+    // Day heading above the first message of each day ("Today", "Yesterday", "Nov 3, 2026")
+    get dayLabel() {
+        const relative = Utils.formatRelativeTime(this.created_at);
+        return relative === 'Today' || relative === 'Yesterday' ? relative : Utils.formatDate(this.created_at);
+    }
+
+    isFrom(userId) {
+        return Number(this.sender_id) === Number(userId);
+    }
+
+    // Time shown in the chat list: clock time today, "Yesterday", or a short date
+    get listTimeLabel() {
+        const relative = Utils.formatRelativeTime(this.created_at);
+        if (relative === 'Today') return this.timeLabel;
+        if (relative === 'Yesterday') return relative;
+        return this.sentAt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    }
+}
+
+/**
+ * Conversation — one row of the chat list (GET /conversations).
+ * Expected shape:
+ *   { id, item: { id, title, type, status },
+ *     other_user: { id, first_name, last_name },
+ *     last_message: { id, conversation_id, sender_id, content, created_at },
+ *     is_unread }
+ */
+class Conversation {
+    constructor({ id, item, other_user, last_message, is_unread = false }) {
+        this.id = id;
+        this.item = new Item(item);
+        this.other_user = other_user;
+        this.last_message = new Message(last_message);
+        this.is_unread = is_unread;
+    }
+
+    // URL of this conversation's chat page
+    get chatUrl() {
+        return `chat.html?id=${this.id}&item=${this.item.id}`;
+    }
+
+    // The other person's name, written like Item.posterName ("Ana F.")
+    get otherName() {
+        const firstName = (this.other_user?.first_name || '').trim();
+        const lastName = (this.other_user?.last_name || '').trim();
+        const lastInitial = lastName ? `${lastName.charAt(0).toUpperCase()}.` : '';
+        return [firstName, lastInitial].filter(Boolean).join(' ') || `User #${this.other_user?.id}`;
+    }
+
+    get otherInitial() {
+        return this.otherName.charAt(0).toUpperCase();
+    }
+
+    // Last message as shown in the list, with "You: " when we sent it
+    previewFor(userId) {
+        const prefix = this.last_message.isFrom(userId) ? 'You: ' : '';
+        return prefix + this.last_message.content;
+    }
+}
+
 const MATCH_REASON_LABELS = {
     category: 'Same category',
     color: 'Same color',
