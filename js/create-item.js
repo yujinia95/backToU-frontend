@@ -43,11 +43,8 @@ class CreateItemPage {
     if (!this.form) return;
 
     // Redirect to login because creating an item requires a logged-in user's ID.
+    if (!Utils.requireAuth()) return;
     this.currentUser = Auth.getCurrentUser();
-    if (!this.currentUser) {
-      window.location.href = "login.html";
-      return;
-    }
 
     if (this.isEditing && !(await this.#loadForEditing())) return;
 

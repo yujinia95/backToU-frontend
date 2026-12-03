@@ -26,11 +26,7 @@ class MatchesPage {
    * the user's reports and their suggested matches.
    */
   async init() {
-    const user = Auth.getCurrentUser();
-    if (!user) {
-      Utils.requireAuth();
-      return;
-    }
+    if (!Utils.requireAuth()) return;
 
     this.chips.forEach((chip) => {
       chip.addEventListener('click', () => this.#setFilter(chip.dataset.filter));
