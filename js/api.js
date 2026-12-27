@@ -110,4 +110,13 @@ class Api {
       authRequired: true,
     });
   }
+
+  static async createConversation(itemId) {
+    return this.request("/conversations", {
+      authRequired: true,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ "item_id": itemId }),
+    });    
+  }
 }
