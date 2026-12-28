@@ -68,7 +68,7 @@ class NavController {
    * If no user is logged in, show login and signup options instead.
    */
   #fillUserFooter() {
-    const user = Auth.getCurrentUser();
+    const user = Auth.getActiveUser();
     const footEl = Utils.qs('.nav-foot');
     
     // Display the logged-in user's information.
@@ -88,7 +88,7 @@ class NavController {
       footEl.innerHTML = `
         <p class="nav-guest-copy">Sign in to post items and see your matches.</p>
         <div class="nav-guest-actions">
-          <a href="login.html" class="btn btn-ghost btn-sm btn-block">Log in</a>
+          <a href="${Utils.loginUrl()}" class="btn btn-ghost btn-sm btn-block">Log in</a>
           <a href="signup.html" class="btn btn-accent btn-sm btn-block">Sign up</a>
         </div>
       `;

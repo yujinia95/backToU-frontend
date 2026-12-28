@@ -63,7 +63,7 @@ class DashboardPage {
    * Shows a general message if no user is logged in.
    */
   #greetUser() {
-    const user = Auth.getCurrentUser();
+    const user = Auth.getActiveUser();
     if (this.greetingEl) {
       this.greetingEl.textContent = user?.first_name ? `Welcome back, ${user.first_name}` : 'Recent activity';
     }

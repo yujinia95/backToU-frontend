@@ -70,15 +70,8 @@ class Item {
         const returned = this.returnedAt;
         if (!returned) return null;
 
-        const parts = String(this.date).split('-').map(Number);
-        if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
-
-        const [year, month, day] = parts;
-        const reportedDay = new Date(year, month - 1, day);
-        const returnedDay = new Date(returned.getFullYear(), returned.getMonth(), returned.getDate());
-        const days = Math.round((returnedDay - reportedDay) / 86400000);
-
-        if (days < 0) return null;
+        const days = Utils.daysBetween(this.date, Utils.vancouverDay(returned));
+        if (Number.isNaN(days) || days < 0) return null;
         if (days === 0) return 'Resolved same day';
         return `Resolved in ${days} day${days === 1 ? '' : 's'}`;
     }
@@ -133,7 +126,7 @@ class Message {
 
     // Short clock time shown under the bubble (e.g. "3:05 PM")
     get timeLabel() {
-        return this.sentAt.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+        return this.sentAt.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', timeZone: Utils.TIME_ZONE });
     }
 
     // Day heading above the first message of each day ("Today", "Yesterday", "Nov 3, 2026")
@@ -151,7 +144,7 @@ class Message {
         const relative = Utils.formatRelativeTime(this.created_at);
         if (relative === 'Today') return this.timeLabel;
         if (relative === 'Yesterday') return relative;
-        return this.sentAt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        return this.sentAt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: Utils.TIME_ZONE });
     }
 }
 

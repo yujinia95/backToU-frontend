@@ -46,6 +46,10 @@ class CreateItemPage {
     if (!Utils.requireAuth()) return;
     this.currentUser = Auth.getCurrentUser();
 
+    // Nothing can be lost or found in the future, so the date pickers stop at today.
+    this.form.elements.date.max = Utils.today();
+    this.form.elements.end_date.max = Utils.today();
+
     if (this.isEditing && !(await this.#loadForEditing())) return;
 
     this.photoInput?.addEventListener("change", () => this.#handlePhotoSelect());
@@ -285,9 +289,11 @@ class CreateItemPage {
       title: Utils.isNonEmpty(values.title) && values.title.length <= 100,
       category:
         Utils.isNonEmpty(values.category) && values.category.length <= 50,
-      date: Utils.isNonEmpty(values.date),
       // YYYY-MM-DD strings sort in date order, so a plain string comparison works.
-      end_date: values.end_date === null || values.end_date > values.date,
+      date: Utils.isNonEmpty(values.date) && values.date <= Utils.today(),
+      end_date:
+        values.end_date === null ||
+        (values.end_date > values.date && values.end_date <= Utils.today()),
       brand: values.brand === null || values.brand.length <= 100,
       colors:
         values.colors.length > 0 &&
