@@ -112,4 +112,17 @@ class Api {
       authRequired: true,
     });
   }
+
+  static async getConversations() {
+    return this.request("/conversations", {
+      authRequired: true,
+    });
+  }
+
+  static async markConversationAsRead(id) {
+    return this.request(`/conversations/${id}/read`, {
+      authRequired: true,
+      method: "POST",
+    });
+  }
 }
