@@ -5,7 +5,8 @@ class Api {
   /**
    * Send an HTTP request to the API and return the parsed JSON.
    * Returns null for 204 responses.
-   * Adds the token for requests marked authRequired and logs out on their 401 responses.
+   * Adds the token for requests marked authRequired.
+   * On a 401 response, clears the session and redirects to login with the current page as next.
    * Throws an Error with the server's message when the response fails.
    */
   static async request(path, options = {}) {
@@ -26,7 +27,8 @@ class Api {
     });
 
     if (authRequired && response.status === 401) {
-      Auth.logout();
+      Auth.clearSession();
+      Utils.requireAuth();
       throw new Error("Please log in to continue.");
     }
 
@@ -83,10 +85,10 @@ class Api {
     const form = new FormData();
     form.append("photo", file);
     return this.request(`/items/${id}/photo`, {
-        authRequired: true,
-        method: "PUT",
-        body: form,
-    });  
+      authRequired: true,
+      method: "PUT",
+      body: form,
+    });
   }
 
   static async patchItem(id, data) {
@@ -104,7 +106,7 @@ class Api {
       method: "DELETE",
     });
   }
-  
+
   static async getMatches() {
     return this.request("/users/matches", {
       authRequired: true,

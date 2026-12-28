@@ -88,7 +88,7 @@ class NavController {
       footEl.innerHTML = `
         <p class="nav-guest-copy">Sign in to post items and see your matches.</p>
         <div class="nav-guest-actions">
-          <a href="login.html" class="btn btn-ghost btn-sm btn-block">Log in</a>
+          <a href="${Utils.loginUrl()}" class="btn btn-ghost btn-sm btn-block">Log in</a>
           <a href="signup.html" class="btn btn-accent btn-sm btn-block">Sign up</a>
         </div>
       `;

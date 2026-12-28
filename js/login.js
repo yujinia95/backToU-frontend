@@ -6,13 +6,13 @@ class Login {
     }
 
     /**
-   * Gets the page to open after logging in.
-   * Only a plain page of this site (for example "create-item.html?id=3")
-   * is allowed. Anything else, such as a full web address, goes to main.html.
+   * Gets the page to open after logging in. Only a page allowed by
+   * Utils.RETURN_PAGE_PATTERN is opened. Anything else, such as a full web
+   * address, goes to main.html.
    */
     static getNextPage() {
         const next = Utils.getParam("next");
-        if (next && /^[\w-]+\.html(\?.*)?$/.test(next)) return next;
+        if (next && Utils.RETURN_PAGE_PATTERN.test(next)) return next;
         return "main.html";
     }
 
