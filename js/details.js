@@ -121,7 +121,7 @@ class ItemDetailsPage {
     const colors = item.colors.join(', ');
     const brand = item.brand || 'Not specified';
     const description = item.description || 'No description provided.';
-    const isOwner = Number(Auth.getCurrentUser()?.id) === Number(item.user_id);
+    const isOwner = Number(Auth.getActiveUser()?.id) === Number(item.user_id);
     const isReturned = item.isReturned;
 
     document.title = `BackToU: ${item.title}`;
@@ -159,13 +159,9 @@ class ItemDetailsPage {
     `;
     Photo.renderPhoto(Utils.qs('.item-photo', this.content), item.imageUrl);
 
-    if (this.ownerActions) this.ownerActions.hidden = !isOwner;
-    if (this.resolveButton) this.resolveButton.hidden = isReturned;
-    // A returned post is a closed record, so it is no longer editable.
-    if (this.editLink) {
-      this.editLink.hidden = isReturned;
-      this.editLink.href = `create-item.html?id=${item.id}`;
-    }
+    // A returned post is a closed record, so it can't be edited, closed again, or deleted.
+    if (this.ownerActions) this.ownerActions.hidden = !isOwner || isReturned;
+    if (this.editLink) this.editLink.href = `create-item.html?id=${item.id}`;
   }
 
   /**

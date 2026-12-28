@@ -47,6 +47,14 @@ class Auth {
         return payload.exp * 1000 > Date.now();;
     }
 
+    /**
+     * Gets the current user only while their login is still valid.
+     * Use this to decide what a page shows. Returns null once the token expires.
+     */
+    static getActiveUser() {
+        return Auth.isLoggedIn() ? Auth.getCurrentUser() : null;
+    }
+
     /**    
     ** Removes the saved token and user without leaving the page.
     */

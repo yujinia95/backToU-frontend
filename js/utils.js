@@ -5,19 +5,9 @@
  */
 class Utils {
 
-  /**
-   * Removes potentially dangerous characters from text.
-   * Used to make user input safer before processing or sending it.
-   */
-  static sanitizeText(value) {
-    if (typeof value !== 'string') return '';
-    return value
-      .replace(/[<>]/g, '')             // Remove HTML tag characters
-      .replace(/['";`\\]/g, '')         // Remove quote and backslash characters
-      .replace(/--/g, '')               // Remove SQL comment marker
-      .replace(/\/\*|\*\//g, '')        // Remove SQL block-comment markers
-      .trim();                          // Remove extra spaces
-  }
+  // BackToU serves Vancouver, so times are always shown in its time zone,
+  // wherever the server or the visitor is.
+  static TIME_ZONE = 'America/Vancouver';
 
   /**
    * Converts text into safe HTML.
@@ -68,7 +58,32 @@ class Utils {
   }
 
   /**
-   * Converts an ISO date string into a readable date.
+   * Gets the calendar day of a moment in Vancouver, as "YYYY-MM-DD".
+   */
+  static vancouverDay(date) {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: Utils.TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
+    }).formatToParts(date);
+    const get = (type) => parts.find((part) => part.type === type).value;
+    return `${get('year')}-${get('month')}-${get('day')}`;
+  }
+
+  /**
+   * Today's date in Vancouver, as "YYYY-MM-DD".
+   */
+  static today() {
+    return Utils.vancouverDay(new Date());
+  }
+
+  /**
+   * Counts the days from one "YYYY-MM-DD" day to another.
+   */
+  static daysBetween(startDay, endDay) {
+    return Math.round((Date.parse(endDay) - Date.parse(startDay)) / 86400000);
+  }
+
+  /**
+   * Converts an ISO date string into a readable date in Vancouver time.
    *
    * Example:
    * "2026-09-08T10:30:00Z" → "Sep 8, 2026"
@@ -77,12 +92,12 @@ class Utils {
     if (!isoString) return '';
     const d = new Date(isoString);
     if (Number.isNaN(d.getTime())) return isoString;
-    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric', timeZone: Utils.TIME_ZONE });
   }
 
   /**
    * Converts an ISO date string into a relative description,
-   * based on calendar-day difference from today.
+   * based on calendar-day difference from today in Vancouver.
    *
    * Examples: "Today", "Yesterday", "3 days ago"
    */
@@ -90,10 +105,7 @@ class Utils {
     if (!isoString) return '';
     const then = new Date(isoString);
     if (Number.isNaN(then.getTime())) return '';
-    const now = new Date();
-    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const startOfThen = new Date(then.getFullYear(), then.getMonth(), then.getDate());
-    const diffDays = Math.round((startOfToday - startOfThen) / 86400000);
+    const diffDays = Utils.daysBetween(Utils.vancouverDay(then), Utils.today());
     if (diffDays <= 0) return 'Today';
     if (diffDays === 1) return 'Yesterday';
     return `${diffDays} days ago`;

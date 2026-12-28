@@ -68,7 +68,7 @@ class NavController {
    * If no user is logged in, show login and signup options instead.
    */
   #fillUserFooter() {
-    const user = Auth.getCurrentUser();
+    const user = Auth.getActiveUser();
     const footEl = Utils.qs('.nav-foot');
     
     // Display the logged-in user's information.
