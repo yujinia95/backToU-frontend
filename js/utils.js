@@ -10,6 +10,13 @@ class Utils {
   static TIME_ZONE = 'America/Vancouver';
 
   /**
+   * The pages a user may be sent back to after logging in: a plain page of
+   * this site, such as "create-item.html?id=3". Anything else, such as a full
+   * web address, does not belong to us and is never used as a return page.
+   */
+  static RETURN_PAGE_PATTERN = /^[\w-]+\.html(\?.*)?$/;
+
+  /**
    * Converts text into safe HTML.
    * Special HTML characters are escaped so they are displayed as text
    * instead of being treated as HTML.
@@ -153,8 +160,20 @@ class Utils {
     if (Auth.isLoggedIn()) return true;
 
     Auth.clearSession();
-    const page = window.location.pathname.split('/').pop() + window.location.search;
-    window.location.href = `login.html?next=${encodeURIComponent(page)}`;
+    window.location.href = Utils.loginUrl();
     return false;
+  }
+
+  /**
+   * The link to the login page, carrying the page being viewed in "next" so
+   * the user returns to it after logging in. Every way into the login page
+   * uses this, so the return page does not depend on the route taken.
+   * The login and signup pages get a plain link: there is nothing to return to.
+   */
+  static loginUrl() {
+    const page = window.location.pathname.split('/').pop() + window.location.search;
+    if (!Utils.RETURN_PAGE_PATTERN.test(page)) return 'login.html';
+    if (/^(login|signup)\.html/.test(page)) return 'login.html';
+    return `login.html?next=${encodeURIComponent(page)}`;
   }
 }
