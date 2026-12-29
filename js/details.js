@@ -185,7 +185,7 @@ class ItemDetailsPage {
         <span class="details-closed-mark" aria-hidden="true">${this.#checkIcon(22)}</span>
         <div class="details-closed-copy">
           <strong>${Utils.escapeHtml(headline)}</strong>
-          <span>This case is closed. Messaging is turned off for this post.</span>
+          <span>This case is closed. New chats are turned off for this post.</span>
         </div>
         <span class="details-case-label">Case closed</span>
       </div>
@@ -219,8 +219,8 @@ class ItemDetailsPage {
   }
 
   /**
-   * Poster line plus whichever action still applies. A returned post cannot be
-   * messaged, so it points to the items that are still open instead.
+   * Poster line plus whichever action still applies. A returned post takes no
+   * new chats, so it points to the items that are still open instead.
    */
   #posterFooter(item, isOwner, isReturned) {
     const activeListUrl = item.type === 'found' ? 'found-items.html' : 'lost-items.html';
@@ -231,7 +231,7 @@ class ItemDetailsPage {
         <div class="details-poster-actions">
           <div class="details-messaging-closed">
             ${this.#lockIcon()}
-            Messaging closed
+            New chats closed
           </div>
           <a class="btn btn-ghost details-returned-cta" href="${activeListUrl}">
             Browse active items

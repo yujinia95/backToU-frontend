@@ -19,7 +19,9 @@ class ChatPage {
 
         this.messages = new Map(); // message id -> Message, so a message that arrives twice is drawn once
         this.isOnline = false;
+        this.isDeleted = false; // the item was deleted: the history stays readable, sending is off
         this.socket = null;
+        this.itemTimer = null;
         this.conversationId = Utils.getParam('id');
     }
 
@@ -34,8 +36,9 @@ class ChatPage {
 
         try {
             const conversation = await Api.getConversation(this.conversationId);
+            this.isDeleted = conversation.is_item_deleted;
             const [item, messages] = await Promise.all([
-                Api.getItem(conversation.item_id),
+                this.isDeleted ? this.#deletedItem(conversation) : Api.getItem(conversation.item_id),
                 Api.getMessages(this.conversationId),
             ]);
             this.item = new Item(item);
@@ -52,13 +55,26 @@ class ChatPage {
         this.input.addEventListener('keydown', (event) => this.#handleKeydown(event));
         this.input.addEventListener('input', () => this.#handleInput());
 
-        if (!this.item.isReturned) {
-            this.#connect();
-            this.#watchReturned();
-        }
+        this.#connect();
+        this.#watchItem();
+    }
+
+    /**
+     * A deleted item can no longer be loaded, so build what the header needs
+     * from the conversation. A found item was posted by the founder, a lost one
+     * by the claimant. The poster's name is only shown to the other person.
+     */
+    #deletedItem(conversation) {
+        const { item, founder_id, claimant_id, other_user } = conversation;
+        return {
+            ...item,
+            user_id: item.type === 'found' ? founder_id : claimant_id,
+            poster: other_user,
+        };
     }
 
     #connect() {
+        if (this.isDeleted) return;
         this.socket = new WebSocket(Api.chatSocketUrl(this.conversationId));
 
         this.socket.addEventListener('open', async () => {
@@ -84,43 +100,44 @@ class ChatPage {
         this.socket.addEventListener('close', () => this.#handleDisconnect());
     }
     
-    // The server does not announce a return, so check every few seconds.
-    #watchReturned() {
-        const timer = setInterval(async () => {
-            try {
-                const item = new Item(await Api.getItem(this.item.id));
-                if (!item.isReturned) return;
-                clearInterval(timer);
-                this.item = item;
-                this.#renderHeader(this.item);
-                this.socket?.close();
-            } catch {
-                // Try again next time.
-            }
-        }, 5000);
+    // The server does not announce a return or a deletion, so check every few
+    // seconds. A returned item can no longer change or be deleted.
+    #watchItem() {
+        if (this.isDeleted || this.item.isReturned) return;
+        this.itemTimer = setInterval(() => this.#checkItem(), 5000);
+    }
+
+    /**
+     * Shows the item as returned, or closes the chat when the item was deleted.
+     */
+    async #checkItem() {
+        try {
+            const item = new Item(await Api.getItem(this.item.id));
+            if (!item.isReturned) return;
+            clearInterval(this.itemTimer);
+            this.item = item;
+            this.#renderHeader(this.item);
+        } catch (error) {
+            // Any other error means the server is unreachable. Try again next time.
+            if (error.status !== 404) return;
+            clearInterval(this.itemTimer);
+            this.isDeleted = true;
+            this.#renderHeader(this.item);
+            this.socket?.close();
+        }
     }
 
     async #handleDisconnect() {
-        if (this.item.isReturned) return;
+        if (this.isDeleted) return;
         this.#setStatus('offline');
         if (!Utils.requireAuth()) return;
 
-        try {
-            const data = await Api.getItem(this.item.id);
-            this.item = new Item(data);
-        } catch {
-            // The server is unreachable. Keep retrying.
-        }
-
-        if (this.item.isReturned) {
-            this.#renderHeader(this.item);
-            return;
-        }
+        await this.#checkItem();
         setTimeout(() => this.#connect(), 3000);
     }
 
     /**
-     * Asks the poster to confirm, then marks the item returned and closes the chat.
+     * Asks the poster to confirm, then marks the item returned. The chat stays open.
      */
     async #handleMarkReturned() {
         if (!await this.#confirm(this.returnConfirm)) return;
@@ -131,7 +148,6 @@ class ChatPage {
             const data = await Api.patchItem(this.item.id, { status: 'returned' });
             this.item = new Item({ ...data, poster: this.item.poster });
             this.#renderHeader(this.item);
-            this.socket?.close();
         } catch (error) {
             alert(error?.message || 'Unable to update this item. Please try again.');
             this.returnButton.disabled = false;
@@ -257,16 +273,17 @@ class ChatPage {
 
         document.title = `BackToU: Chat about ${item.title}`;
         this.title.textContent = isPoster ? `${this.otherName} of your item` : `Chat with ${this.otherName}`;
+        // A deleted item has no page to link to.
+        const title = Utils.escapeHtml(item.title);
         this.itemLabel.innerHTML = `
       ${CardRenderer.badgeMarkup(item)}
-      <a href="${Utils.escapeHtml(item.detailsUrl)}">${Utils.escapeHtml(item.title)}</a>
+      ${this.isDeleted ? `<span>${title}</span>` : `<a href="${Utils.escapeHtml(item.detailsUrl)}">${title}</a>`}
     `;
 
         // Only the poster can close the case, like on the item page.
-        this.returnButton.hidden = !isPoster || item.isReturned;
+        this.returnButton.hidden = !isPoster || item.isReturned || this.isDeleted;
 
-        // A returned item is a closed case: the history stays readable, sending is off.
-        if (item.isReturned) {
+        if (this.isDeleted) {
             this.closedNote.hidden = false;
             this.form.hidden = true;
             this.hint.hidden = true;

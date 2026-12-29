@@ -7,7 +7,7 @@ class Api {
      * Returns null for 204 responses.
      * Adds the token for requests marked authRequired.
      * On a 401 response, clears the session and redirects to login with the current page as next.
-     * Throws an Error with the server's message when the response fails.
+     * Throws an Error with the server's message and status when the response fails.
      */
     static async request(path, options = {}) {
         const { authRequired = false, ...fetchOptions } = options;
@@ -37,7 +37,9 @@ class Api {
             const message = Array.isArray(errorData.detail)
                 ? errorData.detail.map((e) => e.msg).join(", ")
                 : errorData.detail || "Request failed";
-            throw new Error(message);
+            const error = new Error(message);
+            error.status = response.status;
+            throw error;
         }
 
         // 204: No content
