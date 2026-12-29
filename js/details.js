@@ -20,6 +20,13 @@ class ItemDetailsPage {
   async init() {
     this.resolveButton?.addEventListener('click', () => this.#handleResolve());
     this.deleteButton?.addEventListener('click', () => this.#handleDelete());
+
+    // Coming back with the Back button can restore the page with the button still disabled.
+    window.addEventListener('pageshow', () => {
+      const messageButton = Utils.qs('[data-message-poster]', this.content);
+      if (messageButton) messageButton.disabled = false;
+    });
+
     if (!this.content) return;
 
     const itemId = Utils.getParam('id');
@@ -158,6 +165,8 @@ class ItemDetailsPage {
       </article>
     `;
     Photo.renderPhoto(Utils.qs('.item-photo', this.content), item.imageUrl);
+    const messageButton = Utils.qs('[data-message-poster]', this.content);
+    messageButton?.addEventListener('click', () => this.#handleMessage(messageButton));
 
     // A returned post is a closed record, so it can't be edited, closed again, or deleted.
     if (this.ownerActions) this.ownerActions.hidden = !isOwner || isReturned;
@@ -236,8 +245,6 @@ class ItemDetailsPage {
           type="button"
           class="btn btn-primary"
           data-message-poster
-          disabled
-          title="Messaging will be available soon"
         >
           Message poster
         </button>
@@ -341,6 +348,22 @@ class ItemDetailsPage {
         <p>${Utils.escapeHtml(message)}</p>
       </div>
     `;
+  }
+
+    async #handleMessage(button) {
+    if (!this.item) return;
+    if (!Utils.requireAuth()) return;
+
+    // Block double clicks after once starting a conversation
+    button.disabled = true;
+
+    try {
+      const data = await Api.createConversation(this.item.id);
+      window.location.href = `chat.html?id=${data.id}`;
+    } catch (error) {
+      alert(error?.message || 'Unable to start a chat');
+      button.disabled = false;
+    }
   }
 }
 
