@@ -1,6 +1,7 @@
 class Api {
-    // TODO: Replace with production URL when deploying.
-    static BASE_URL = "http://localhost:8000/api/v1";
+    static BASE_URL = ["localhost", "127.0.0.1"].includes(window.location.hostname)
+        ? "http://localhost:8000/api/v1"
+        : `${window.location.origin}/api/v1`;
 
     /**
      * Send an HTTP request to the API and return the parsed JSON.
